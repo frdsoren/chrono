@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+
 // Client HTTP : délai maximal, User-Agent, limiteur par source et gestion des 429.
 export const USER_AGENT = 'Chrono/1.0 (application auto-hébergée)';
 
@@ -11,26 +13,42 @@ export class UpstreamError extends Error {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Les tâches de fond (préchauffage) passent après les requêtes des visiteurs. */
+export const background = new AsyncLocalStorage();
+export const inBackground = (fn) => background.run(true, fn);
+
 /**
- * File d'attente : au plus une requête toutes les `minInterval` ms.
- * En cas de 429, toute la file attend le délai Retry-After.
+ * File d'attente : au plus une requête toutes les `minInterval` ms, avec deux
+ * priorités. En cas de 429, toute la file attend le délai Retry-After.
  */
 export class Limiter {
   constructor(name, minInterval) {
     this.name = name;
     this.minInterval = minInterval;
     this.next = 0;
-    this.chain = Promise.resolve();
+    this.high = [];
+    this.low = [];
+    this.running = false;
   }
 
   schedule(fn) {
-    const run = this.chain.then(async () => {
-      const wait = this.next - Date.now();
-      if (wait > 0) await sleep(wait);
-      this.next = Date.now() + this.minInterval;
+    return new Promise((resolve, reject) => {
+      (background.getStore() ? this.low : this.high).push({ fn, resolve, reject });
+      this.pump();
     });
-    this.chain = run.catch(() => {});
-    return run.then(fn);
+  }
+
+  async pump() {
+    if (this.running) return;
+    this.running = true;
+    while (this.high.length || this.low.length) {
+      let wait;
+      while ((wait = this.next - Date.now()) > 0) await sleep(wait);
+      const job = this.high.shift() || this.low.shift();
+      this.next = Date.now() + this.minInterval;
+      job.fn().then(job.resolve, job.reject);
+    }
+    this.running = false;
   }
 
   pause(ms) {
@@ -41,7 +59,7 @@ export class Limiter {
 export const limiters = {
   anilist: new Limiter('anilist', 2100), // ~28 req/min
   tvmaze: new Limiter('tvmaze', 550), // ~18 req/10 s
-  wikipedia: new Limiter('wikipedia', 120),
+  wikipedia: new Limiter('wikipedia', 300),
   netflix: new Limiter('netflix', 1000),
 };
 

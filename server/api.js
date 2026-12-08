@@ -4,7 +4,7 @@ import * as tvmaze from './sources/tvmaze.js';
 import * as wiki from './sources/wikipedia.js';
 import * as netflix from './sources/netflix.js';
 import { cached, cacheInfo, TTL } from './cache.js';
-import { UpstreamError, USER_AGENT } from './http.js';
+import { UpstreamError, USER_AGENT, inBackground } from './http.js';
 import { justwatchUrl } from './normalize.js';
 
 export const VERSION = '1.0.0';
@@ -195,7 +195,11 @@ router.get(
 );
 
 /** Préchauffe les caches lents (appelé au démarrage puis régulièrement). */
-export async function warmup() {
+export function warmup() {
+  return inBackground(warmupTasks);
+}
+
+async function warmupTasks() {
   const t0 = Date.now();
   const now = Date.now();
   const tasks = [
