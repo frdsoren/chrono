@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chrono · prochains épisodes, saisons annoncées et plus vus</title>
+  <meta name="description" content="Chrono suit tes animés, séries et films : prochain épisode à ton heure locale, saisons annoncées, où regarder et les plus vus de la semaine.">
+  <meta name="theme-color" content="#F4F5F7">
+  <link rel="icon" href="/icons/logo.svg" type="image/svg+xml">
+  <script src="/js/theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="/" aria-label="Chrono, accueil">
+        <img src="/icons/logo.svg" alt="" width="30" height="30">
+        <span>Chrono</span>
+      </a>
+      <nav class="mainnav" id="mainnav" aria-label="Sections">
+        <a href="#calendrier">Calendrier</a>
+        <a href="#plus-vus">Les plus vus</a>
+        <a href="#saisons">Saisons annoncées</a>
+      </nav>
+      <div class="topbar-actions">
+        <button class="iconbtn search-trigger" type="button" id="btn-search" aria-label="Rechercher un titre">
+          <span data-icon="search"></span><span class="search-trigger-label">Rechercher</span>
+        </button>
+        <button class="iconbtn" type="button" id="btn-theme" aria-label="Passer au thème sombre"><span data-icon="moon"></span></button>
+        <button class="iconbtn" type="button" id="btn-settings" aria-label="Réglages"><span data-icon="settings"></span></button>
+        <button class="iconbtn menu-toggle" type="button" id="btn-menu" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mainnav"><span data-icon="menu"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenu" class="wrap">
+    <section id="prochain" class="section" aria-labelledby="hero-title">
+      <h1 class="visually-hidden">Chrono</h1>
+      <div id="hero"></div>
+      <div id="mylist"></div>
+    </section>
+
+    <div class="cal-layout">
+      <section id="calendrier" class="section" aria-labelledby="cal-title">
+        <div id="calendar"></div>
+      </section>
+      <aside id="saisons" class="section" aria-labelledby="seasons-title">
+        <div id="seasons"></div>
+      </aside>
+    </div>
+
+    <section id="plus-vus" class="section" aria-labelledby="top-title">
+      <div id="top"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p class="footer-brand"><img src="/icons/logo.svg" alt="" width="22" height="22"> Chrono</p>
+      <p>
+        Données :
+        <a href="https://anilist.co" rel="noopener" target="_blank">AniList</a> ·
+        <a href="https://www.tvmaze.com" rel="noopener" target="_blank">TVmaze</a>
+        (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" rel="noopener" target="_blank">CC BY-SA</a>) ·
+        <a href="https://www.netflix.com/tudum/top10" rel="noopener" target="_blank">Top 10 Netflix</a> ·
+        <a href="https://fr.wikipedia.org" rel="noopener" target="_blank">Wikipédia</a>
+        (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" rel="noopener" target="_blank">CC BY-SA</a>)
+        et <a href="https://www.wikidata.org" rel="noopener" target="_blank">Wikidata</a>.
+      </p>
+      <p class="footer-note">Ta liste et tes réglages restent dans ce navigateur. Aucun compte nécessaire.</p>
+    </div>
+  </footer>
+
+  <div id="modals"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
