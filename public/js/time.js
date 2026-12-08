@@ -28,9 +28,20 @@ const CITY = {
 export const detectedTz = () => {
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Paris'; } catch { return 'Europe/Paris'; }
 };
+// Fuseau par défaut du serveur (.env TZ), utilisé tant que l'utilisateur n'a rien choisi.
+let serverTz = 'Europe/Paris';
+export const setServerTz = (tz) => {
+  try {
+    new Intl.DateTimeFormat('fr-FR', { timeZone: tz });
+    serverTz = tz;
+  } catch {}
+};
+export const defaultTz = () => serverTz;
+/** Réglage effectif : 'auto' ou un fuseau IANA. */
+export const tzSetting = () => getSettings().tz || serverTz;
 export const currentTz = () => {
-  const tz = getSettings().tz;
-  return !tz || tz === 'auto' ? detectedTz() : tz;
+  const tz = tzSetting();
+  return tz === 'auto' ? detectedTz() : tz;
 };
 export const cityOf = (tz) => CITY[tz] || tz.split('/').pop().replace(/_/g, ' ');
 

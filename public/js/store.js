@@ -27,8 +27,11 @@ function save(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
 }
 
-const DEFAULTS = { theme: null, tz: 'auto', country: null, reminders: false, remind: [], kind: 'all' };
-let settings = { ...DEFAULTS, ...load(KEY_SETTINGS, {}) };
+const DEFAULTS = { v: 2, theme: null, tz: null, country: null, reminders: false, remind: [], kind: 'all' };
+const stored = load(KEY_SETTINGS, {});
+// v1 enregistrait « auto » par défaut : on revient au fuseau du serveur.
+if (!stored.v && stored.tz === 'auto') stored.tz = null;
+let settings = { ...DEFAULTS, ...stored, v: 2 };
 let list = load(KEY_LIST, []);
 if (!Array.isArray(list)) list = [];
 

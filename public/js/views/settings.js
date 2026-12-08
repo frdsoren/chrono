@@ -1,7 +1,7 @@
 // Modale « Réglages ».
 import { html, raw } from '../util.js';
 import { getSettings, setSettings } from '../store.js';
-import { allTimeZones, detectedTz, cityOf } from '../time.js';
+import { allTimeZones, detectedTz, cityOf, tzSetting, defaultTz } from '../time.js';
 import { openModal } from '../modal.js';
 import { enableReminders } from '../reminders.js';
 
@@ -41,8 +41,8 @@ export function openSettings() {
     <div class="field">
       <label class="field-label" for="set-tz">Fuseau horaire</label>
       <select id="set-tz">
-        <option value="auto" ${raw(s.tz === 'auto' || !s.tz ? 'selected' : '')}>Automatique (${cityOf(detectedTz())})</option>
-        ${tzs.map((tz) => html`<option value="${tz}" ${raw(s.tz === tz ? 'selected' : '')}>${tz.replace(/_/g, ' ')}</option>`)}
+        <option value="auto" ${raw(tzSetting() === 'auto' ? 'selected' : '')}>Automatique, fuseau de cet appareil (${cityOf(detectedTz())})</option>
+        ${tzs.map((tz) => html`<option value="${tz}" ${raw(tzSetting() === tz ? 'selected' : '')}>${tz.replace(/_/g, ' ')}${tz === defaultTz() ? ' (par défaut)' : ''}</option>`)}
       </select>
       <span class="field-help">Toutes les heures du site sont affichées dans ce fuseau.</span>
     </div>
