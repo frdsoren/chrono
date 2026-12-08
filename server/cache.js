@@ -20,6 +20,9 @@ const memory = new Map();
 const inflight = new Map();
 let diskOk = true;
 
+// À incrémenter quand la forme des données en cache change : les anciennes entrées sont ignorées.
+const CACHE_VERSION = 'v2';
+
 const fileFor = (key) => path.join(CACHE_DIR, createHash('sha1').update(key).digest('hex') + '.json');
 
 async function readEntry(key) {
@@ -60,7 +63,8 @@ async function writeEntry(key, entry) {
  * Si loader() échoue et qu'une valeur périmée existe, elle est renvoyée.
  * Les appels simultanés pour la même clé partagent une seule requête.
  */
-export async function cached(key, ttl, loader) {
+export async function cached(rawKey, ttl, loader) {
+  const key = `${CACHE_VERSION}:${rawKey}`;
   const entry = await readEntry(key);
   const now = Date.now();
   if (entry && entry.expires > now) return entry.value;

@@ -15,7 +15,7 @@ app.use((_req, res, next) => {
     'Referrer-Policy': 'no-referrer',
     'X-Frame-Options': 'SAMEORIGIN',
     'Content-Security-Policy':
-      "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'",
+      "default-src 'self'; img-src 'self' data: blob: https://s4.anilist.co https://img.anili.st https://static.tvmaze.com https://upload.wikimedia.org https://thumb.wikimedia.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'",
   });
   next();
 });

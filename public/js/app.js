@@ -1,6 +1,7 @@
 // Point d'entrée du front.
 import { hydrateIcons, icon } from './icons.js';
 import { getSettings, setSettings, on } from './store.js';
+import { setServerTz } from './time.js';
 import { startTicker } from './ticker.js';
 import { setFicheOpener } from './components.js';
 import { openFiche } from './views/fiche.js';
@@ -13,12 +14,31 @@ import { initTop } from './views/top.js';
 import { startReminders } from './reminders.js';
 
 hydrateIcons();
+
+document.addEventListener(
+  'error',
+  (e) => {
+    const el = e.target;
+    if (!(el instanceof HTMLImageElement) || el.dataset.failed) return;
+    el.dataset.failed = '1';
+    const ph = document.createElement('div');
+    ph.className = `${el.className} poster-fallback`;
+    ph.setAttribute('aria-hidden', 'true');
+    ph.innerHTML = icon('film');
+    el.replaceWith(ph);
+  },
+  true,
+);
 setFicheOpener(openFiche);
 
 // Pays par défaut fourni par le serveur (.env), si l'utilisateur n'a rien choisi.
 fetch('/api/health')
   .then((r) => r.json())
   .then((h) => {
+    if (h?.defaults?.tz && h.defaults.tz !== 'Europe/Paris') {
+      setServerTz(h.defaults.tz);
+      setSettings({});
+    }
     if (!getSettings().country && h?.defaults?.country && h.defaults.country !== 'FR') setSettings({ country: h.defaults.country });
   })
   .catch(() => {});

@@ -59,8 +59,9 @@ export class Limiter {
 export const limiters = {
   anilist: new Limiter('anilist', 2100), // ~28 req/min
   tvmaze: new Limiter('tvmaze', 550), // ~18 req/10 s
-  wikipedia: new Limiter('wikipedia', 300),
+  wikipedia: new Limiter('wikipedia', 800),
   netflix: new Limiter('netflix', 1000),
+  wikidata: new Limiter('wikidata', 1000),
 };
 
 function retryAfterMs(res) {

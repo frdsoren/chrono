@@ -14,7 +14,7 @@ export const lookup = (id) => registry.get(id);
 
 export function posterImg(src, alt = '', cls = '') {
   if (!src) return html`<div class="${cls} poster-fallback" aria-hidden="true">${raw(icon('film'))}</div>`;
-  return html`<img class="${cls}" src="${src}" alt="${alt}" loading="lazy" decoding="async">`;
+  return html`<img class="${cls}" src="${src}" alt="${alt}" loading="lazy" decoding="async" crossorigin="anonymous" referrerpolicy="no-referrer">`;
 }
 
 export function followButton(item) {

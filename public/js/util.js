@@ -61,6 +61,8 @@ export function averageColor(src) {
     if (!src) return resolve(null);
     const imgEl = new Image();
     imgEl.decoding = 'async';
+    imgEl.crossOrigin = 'anonymous';
+    imgEl.referrerPolicy = 'no-referrer';
     imgEl.onload = () => {
       try {
         const c = document.createElement('canvas');

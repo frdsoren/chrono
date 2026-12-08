@@ -1,10 +1,16 @@
 // Normalisation : animés (AniList), séries (TVmaze) et films (Wikipédia)
 // partagent la même forme côté API.
 
-/** Fait passer une image externe par le proxy du serveur. */
+/** URL d'image (chargée directement par le navigateur depuis le CDN de la source). */
+const IMG_HOSTS = new Set(['s4.anilist.co', 'static.tvmaze.com', 'upload.wikimedia.org', 'thumb.wikimedia.org', 'img.anili.st']);
 export function img(url) {
   if (!url) return null;
-  return `/api/img?u=${encodeURIComponent(url)}`;
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && IMG_HOSTS.has(u.hostname) ? u.href : null;
+  } catch {
+    return null;
+  }
 }
 
 export function stripHtml(html) {
@@ -245,7 +251,32 @@ export function cleanWikiTitle(title = '') {
   return String(title).replace(/\s*\((film|série télévisée|série d'animation|anime|téléfilm)[^)]*\)\s*$/i, '').trim();
 }
 
-export function normalizeFilm(summary, { releaseDate = null } = {}) {
+const DAY = 86_400_000;
+const STREAMERS = [
+  [/netflix/i, 'Netflix', (t) => `https://www.netflix.com/search?q=${encodeURIComponent(t)}`],
+  [/amazon|prime video/i, 'Prime Video', (t) => `https://www.primevideo.com/search?phrase=${encodeURIComponent(t)}`],
+  [/apple/i, 'Apple TV+', (t) => `https://tv.apple.com/search?term=${encodeURIComponent(t)}`],
+  [/^disney\+|disney plus/i, 'Disney+', () => 'https://www.disneyplus.com/'],
+];
+
+/**
+ * Plateforme d'un film : un distributeur de streaming connu (Wikidata P750),
+ * sinon « Au cinéma » si la sortie est récente (moins de 75 jours) ou à venir.
+ */
+export function filmPlatforms(title, distributors = [], releaseDate = null, now = Date.now()) {
+  const out = [];
+  for (const [re, name, url] of STREAMERS) {
+    if (distributors.some((d) => re.test(d)) && !out.some((p) => p.name === name)) out.push({ name, url: url(title) });
+  }
+  if (out.length) return out;
+  const at = releaseDate ? Date.parse(releaseDate) : NaN;
+  if (Number.isFinite(at) && at > now - 75 * DAY) {
+    return [{ name: 'Au cinéma', url: `https://www.allocine.fr/rechercher/?q=${encodeURIComponent(title)}` }];
+  }
+  return [];
+}
+
+export function normalizeFilm(summary, { releaseDate = null, distributors = [], poster = null } = {}) {
   if (!summary) return null;
   const title = cleanWikiTitle(summary.titles?.normalized || summary.title);
   const year = yearFromText(summary.titles?.normalized || summary.title) || yearFromText(summary.description) || (releaseDate ? Number(releaseDate.slice(0, 4)) : null);
@@ -261,17 +292,19 @@ export function normalizeFilm(summary, { releaseDate = null } = {}) {
     title,
     altTitle: null,
     searchTitles: [title],
-    poster: img(summary.originalimage?.source || summary.thumbnail?.source),
+    // L'affiche (souvent sur Wikipédia EN) passe avant l'image de l'article FR (parfois un logo).
+    poster: img(poster) || img(summary.thumbnail?.source || summary.originalimage?.source),
     banner: null,
     color: null,
     status: upcoming ? 'À venir' : 'Sorti',
+    releaseDate: releaseDate || null,
     statusCode: upcoming ? 'NOT_YET_RELEASED' : 'RELEASED',
     year,
     episodes: null,
     synopsis: summary.extract ? { text: summary.extract, lang: 'fr', source: 'Wikipédia', url: summary.content_urls?.desktop?.page } : null,
     next: upcoming ? { season: null, episode: null, airingAt: at, dateOnly: true } : null,
-    platforms: [],
-    platformUnknown: true,
+    platforms: filmPlatforms(title, distributors, releaseDate),
+    platformUnknown: !filmPlatforms(title, distributors, releaseDate).length,
     searchUrl: justwatchUrl(title),
     newSeason: null,
     url: summary.content_urls?.desktop?.page || null,

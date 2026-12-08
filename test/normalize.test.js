@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeAnime, normalizeShow, normalizeFilm, stripHtml, platformName, anilistPlatforms, isFilmSummary } from '../server/normalize.js';
+import { normalizeAnime, normalizeShow, normalizeFilm, stripHtml, platformName, anilistPlatforms, isFilmSummary, img } from '../server/normalize.js';
 
 const anime = {
   id: 154587,
@@ -29,7 +29,7 @@ test('un animé AniList prend la forme commune', () => {
   assert.equal(n.title, 'Frieren: Beyond Journey’s End');
   assert.equal(n.color, '#bbf1a1');
   assert.equal(n.status, 'En cours');
-  assert.equal(n.poster, '/api/img?u=' + encodeURIComponent('https://s4.anilist.co/file/a.jpg'));
+  assert.equal(n.poster, 'https://s4.anilist.co/file/a.jpg');
   assert.deepEqual(n.next, { season: null, episode: 12, airingAt: 1800000000 * 1000 });
   assert.deepEqual(n.synopsis, { text: 'The adventure is over\nbut life goes on.', lang: 'en', source: 'AniList' });
   // Seuls les liens STREAMING non japonais, Crunchyroll avant Netflix.
@@ -80,7 +80,7 @@ test('un film Wikipédia prend la forme commune', () => {
   assert.equal(n.year, 2010);
   assert.equal(n.status, 'Sorti');
   assert.equal(n.next, null);
-  assert.equal(n.platformUnknown, true);
+  assert.equal(n.platformUnknown, true); // sorti il y a longtemps, pas de distributeur connu
   assert.equal(n.searchUrl, 'https://www.justwatch.com/fr/recherche?q=Inception');
   assert.equal(n.synopsis.lang, 'fr');
 });
@@ -103,4 +103,11 @@ test('reconnaît un article de film', () => {
   assert.equal(isFilmSummary({ title: 'Inception', description: 'film de Christopher Nolan' }), true);
   assert.equal(isFilmSummary({ title: 'Dune (film, 2021)', description: '' }), true);
   assert.equal(isFilmSummary({ title: 'Hans Zimmer', description: 'compositeur de musiques de film allemand' }), false);
+});
+
+test('les images ne viennent que des CDN connus', () => {
+  assert.equal(img('https://static.tvmaze.com/x.jpg'), 'https://static.tvmaze.com/x.jpg');
+  assert.equal(img('http://static.tvmaze.com/x.jpg'), null);
+  assert.equal(img('https://evil.example/x.jpg'), null);
+  assert.equal(img(null), null);
 });

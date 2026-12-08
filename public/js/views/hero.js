@@ -119,7 +119,7 @@ function renderMyList() {
     ${list.map((x) => {
       reg(x);
       return html`<button type="button" class="mini" role="listitem" data-open="${x.id}">
-        ${x.poster ? html`<img src="${x.poster}" alt="" loading="lazy">` : html`<span class="mini-ph"></span>`}<span>${x.title}</span></button>`;
+        ${x.poster ? html`<img src="${x.poster}" alt="" loading="lazy" crossorigin="anonymous" referrerpolicy="no-referrer">` : html`<span class="mini-ph"></span>`}<span>${x.title}</span></button>`;
     })}
   </div>`);
 }
