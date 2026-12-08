@@ -1,0 +1,14 @@
+services:
+  chrono:
+    build: .
+    image: chrono:latest
+    container_name: chrono
+    restart: unless-stopped
+    ports:
+      - "${CHRONO_PORT:-8080}:8080"
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      CHRONO_DEFAULT_TZ: ${TZ:-Europe/Paris}
+      CHRONO_COUNTRY: ${CHRONO_COUNTRY:-FR}
+    volumes:
+      - ./data:/app/data
