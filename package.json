@@ -1,0 +1,16 @@
+{
+  "name": "chrono",
+  "version": "1.0.0",
+  "description": "Suivi d'animés, de séries et de films : prochains épisodes, saisons annoncées, plus vus de la semaine.",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/"
+  },
+  "engines": { "node": ">=22" },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
