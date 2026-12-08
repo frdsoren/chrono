@@ -4,7 +4,8 @@ import * as tvmaze from './sources/tvmaze.js';
 import * as wiki from './sources/wikipedia.js';
 import * as netflix from './sources/netflix.js';
 import { cached, cacheInfo, TTL } from './cache.js';
-import { UpstreamError, USER_AGENT, inBackground } from './http.js';
+import { UpstreamError, inBackground } from './http.js';
+import * as films from './sources/films.js';
 import { justwatchUrl } from './normalize.js';
 
 export const VERSION = '1.0.0';
@@ -23,7 +24,7 @@ const wrap = (fn) => (req, res) =>
     });
   });
 
-const label = (s) => ({ anilist: 'AniList', tvmaze: 'TVmaze', wikipedia: 'Wikipédia', netflix: 'Netflix' })[s] || s;
+const label = (s) => ({ anilist: 'AniList', tvmaze: 'TVmaze', wikipedia: 'Wikipédia', netflix: 'Netflix', wikidata: 'Wikidata' })[s] || s;
 
 /** Récupère un résultat sans faire échouer l'ensemble. */
 async function soft(promise, warnings, source) {
@@ -75,7 +76,7 @@ function parseIds(raw) {
 async function loadTitle(source, id) {
   if (source === 'anilist' && /^\d+$/.test(id)) return anilist.getTitle(id);
   if (source === 'tvmaze' && /^\d+$/.test(id)) return tvmaze.getTitle(id);
-  if (source === 'wiki' && id.length < 300) return wiki.getFilm(id);
+  if (source === 'wiki' && id.length < 300) return films.getFilm(id);
   return null;
 }
 
@@ -194,6 +195,17 @@ router.get(
   }),
 );
 
+/** Films : sorties récentes et grosses sorties à venir. */
+router.get(
+  '/films',
+  wrap(async (_req, res) => {
+    const warnings = [];
+    const [recent, upcoming] = await Promise.all([soft(films.recent(), warnings, 'wikidata'), soft(films.upcoming(), warnings, 'wikidata')]);
+    if (!recent && !upcoming) return res.status(502).json({ error: 'Wikidata ne répond pas pour le moment. Réessaie dans quelques minutes.' });
+    res.json({ recent: recent || [], upcoming: upcoming || [], warnings });
+  }),
+);
+
 /** Préchauffe les caches lents (appelé au démarrage puis régulièrement). */
 export function warmup() {
   return inBackground(warmupTasks);
@@ -206,6 +218,7 @@ async function warmupTasks() {
     ['planning', () => Promise.all([anilist.schedule(now - 86_400_000, now + 8 * 86_400_000), tvmaze.schedule(now - 86_400_000, now + 8 * 86_400_000)])],
     ['tendances', async () => Promise.all((await anilist.trending()).map(withFrench))],
     ['suites', () => anilist.upcomingSequels()],
+    ['films', () => Promise.all([films.recent(), films.upcoming()])],
   ];
   for (const tab of ['netflix-series', 'netflix-films']) {
     tasks.push([`top ${tab}`, async () => {
@@ -286,29 +299,5 @@ async function resolveNetflixRow(row, tab) {
   item = { ...item, platforms: [netflixPlatform, ...item.platforms.filter((p) => p.name !== 'Netflix')], platformUnknown: false };
   return { rank: row.rank, item, season: netflix.seasonLabel(row.season, row.title), weeks: row.weeks };
 }
-
-// ---------- Proxy d'images ----------
-
-const IMG_HOSTS = new Set(['s4.anilist.co', 'static.tvmaze.com', 'upload.wikimedia.org', 'img.anili.st']);
-
-router.get('/img', async (req, res) => {
-  let url;
-  try {
-    url = new URL(String(req.query.u || ''));
-  } catch {
-    return res.status(400).end();
-  }
-  if (url.protocol !== 'https:' || !IMG_HOSTS.has(url.hostname)) return res.status(400).end();
-  try {
-    const up = await fetch(url, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(15_000) });
-    const type = up.headers.get('content-type') || '';
-    if (!up.ok || !type.startsWith('image/')) return res.status(up.status === 404 ? 404 : 502).end();
-    res.set('Content-Type', type);
-    res.set('Cache-Control', 'public, max-age=604800, immutable');
-    res.send(Buffer.from(await up.arrayBuffer()));
-  } catch {
-    res.status(502).end();
-  }
-});
 
 router.use((_req, res) => res.status(404).json({ error: 'Route inconnue.' }));

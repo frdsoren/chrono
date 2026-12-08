@@ -3,7 +3,7 @@ import { api, titlePath } from '../api.js';
 import { html, raw, kindLabel, episodeLabel, averageColor, toast } from '../util.js';
 import { icon } from '../icons.js';
 import { inList, toggleList, wantsReminder, setRemind, getSettings, on } from '../store.js';
-import { fmtWhen, fmtFuzzy } from '../time.js';
+import { fmtWhen, fmtFuzzy, fmtDate } from '../time.js';
 import { countdownBoxes } from '../ticker.js';
 import { watchButtons } from '../platform.js';
 import { posterImg, reg, errorBox } from '../components.js';
@@ -41,7 +41,9 @@ function body(item, titleId) {
           </div>`
         : item.newSeason
           ? html`<div class="next-block"><h3 style="margin:0">${item.newSeason.label}</h3><p>${fmtFuzzy(item.newSeason.date) || 'Date à venir'}</p></div>`
-          : ''}
+          : item.releaseDate
+            ? html`<p class="when">${raw(icon('calendar', 'icon icon-sm'))} Sorti le ${fmtDate(Date.parse(item.releaseDate + 'T12:00:00Z'), 'UTC')}</p>`
+            : ''}
       <div class="fiche-block">
         <h3>Où regarder</h3>
         <div class="actions">${watchButtons(item, 4)}</div>

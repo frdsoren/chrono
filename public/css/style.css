@@ -247,6 +247,23 @@ p { margin: 0; }
 .season-date { font-size: 13px; color: var(--ink2); }
 .more { margin-top: 12px; width: 100%; }
 
+/* Panneau Films */
+.film-head { font-size: 18px; margin: 6px 0 14px; }
+.film-head ~ .film-head { margin-top: 28px; }
+.film-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 18px 14px; }
+.film { position: relative; display: flex; flex-direction: column; gap: 10px; }
+.film-poster { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 12px; background: var(--soft); }
+.film-poster.poster-fallback .icon { width: 32px; height: 32px; }
+.film-body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.film-title {
+  background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font-weight: 600; line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.film-title::after { content: ""; position: absolute; inset: 0; }
+.film .btn-follow { position: relative; z-index: 1; }
+.film-date { font-size: 13px; color: var(--ink2); }
+.film-cd { font-size: 13px; font-weight: 600; color: var(--accSoftInk); }
+
 /* ---------- Les plus vus ---------- */
 
 .top-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -397,6 +414,7 @@ select {
   .cal-card, .seasons-card { padding: 16px; }
   .days { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; margin: 0 -4px 16px; padding-left: 4px; }
   .day { flex: 0 0 84px; scroll-snap-align: start; }
+  .film-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .row { grid-template-columns: 48px 40px minmax(0, 1fr); gap: 10px; }
   .row-thumb { width: 40px; height: 56px; }
   .row .btn-follow { grid-column: 3; justify-self: start; }

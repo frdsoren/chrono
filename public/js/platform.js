@@ -32,6 +32,6 @@ export function watchButtons(item, max = 4) {
     return names.length ? platformChips(item.platforms, 6) : html`<p class="mut">Aucune plateforme connue pour ce titre.</p>`;
   }
   return list.map(
-    (p) => html`<a class="btn-watch" href="${p.url}" target="_blank" rel="noopener">${dot(p.name)}Regarder sur ${p.name}<span class="visually-hidden"> (nouvel onglet)</span></a>`,
+    (p) => html`<a class="btn-watch" href="${p.url}" target="_blank" rel="noopener">${dot(p.name)}${p.name === 'Au cinéma' ? 'Voir les séances au cinéma' : `Regarder sur ${p.name}`}<span class="visually-hidden"> (nouvel onglet)</span></a>`,
   );
 }

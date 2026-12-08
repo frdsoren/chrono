@@ -55,7 +55,7 @@ Le script arrête le conteneur, supprime l'image et le dossier `/opt/chrono`, et
 | Variable | Défaut | Rôle |
 |---|---|---|
 | `CHRONO_PORT` | `8080` | Port public |
-| `TZ` | `Europe/Paris` | Fuseau par défaut si le navigateur ne le donne pas |
+| `TZ` | `Europe/Paris` | Fuseau utilisé par défaut. Chaque visiteur peut choisir « Auto » (le fuseau de son appareil) ou un autre fuseau dans les réglages. |
 | `CHRONO_COUNTRY` | `FR` | Pays du Top 10 Netflix par défaut : `FR`, `BE`, `CH` ou `CA` |
 
 ## Sources de données (gratuites, sans clé)
@@ -66,15 +66,15 @@ Le script arrête le conteneur, supprime l'image et le dossier `/opt/chrono`, et
 | [TVmaze](https://www.tvmaze.com) (CC BY-SA) | Séries, prochain épisode, saisons, planning France, États-Unis et plateformes web |
 | [Top 10 Netflix](https://www.netflix.com/tudum/top10) | Fichier TSV public, téléchargé au plus une fois par jour |
 | [Wikipédia FR](https://fr.wikipedia.org) (CC BY-SA) | Résumés en français, fiches de films |
-| [Wikidata](https://www.wikidata.org) | Date de sortie des films |
+| [Wikidata](https://www.wikidata.org) (SPARQL) | Films à l'affiche et grosses sorties à venir, date de sortie en France, distributeur |
 
-Le serveur sert de proxy et de cache : le navigateur n'appelle jamais ces services directement, y compris pour les images.
+Le serveur sert de proxy et de cache : le navigateur n'appelle jamais ces API directement. Seules les images (affiches) sont chargées depuis les serveurs d'images des sources.
 
 Durées de cache :
 - recherche : 1 h ;
 - fiche : 6 h ;
 - planning : 30 min ;
-- top : 24 h ;
+- top et films : 24 h ;
 - résumé Wikipédia : 7 jours.
 
 Le cache est enregistré dans `data/`. Si une source tombe, Chrono sert la dernière donnée connue, et le reste du site continue de marcher.
@@ -82,8 +82,8 @@ Le cache est enregistré dans `data/`. Si une source tombe, Chrono sert la derni
 ## Limites connues
 
 - **Pas de top Prime Video, Disney+, Crunchyroll ou Apple TV+** : ces plateformes ne publient pas de classement gratuit.
-- **Plateforme des films** : aucune source sans clé ne la donne de façon fiable. Les films du Top 10 Netflix sont indiqués sur Netflix. Pour les autres, Chrono affiche « Plateforme inconnue » et un lien de recherche JustWatch.
-- **Calendrier des films** : seuls les films d'animation (AniList) y ont une date au jour près.
+- **Films** : l'onglet Films ne suit pas un calendrier jour par jour. Il affiche « À l'affiche en ce moment » et « Grosses sorties à venir », classés par notoriété (le nombre de Wikipédias qui parlent du film). La date retenue est la sortie en France quand Wikidata la connaît. Les affiches viennent de Wikipédia EN.
+- **Plateforme des films** : elle est déduite du distributeur indiqué sur Wikidata (Netflix, Prime Video, Apple TV+, Disney+). Sinon, un film récent ou à venir est indiqué « Au cinéma », avec un lien vers les séances sur AlloCiné. Pour un film plus ancien, Chrono affiche « Plateforme inconnue » et un lien de recherche JustWatch.
 - **Plateformes des séries** : c'est la chaîne ou la plateforme d'origine (TVmaze), pas forcément le diffuseur français.
 - **Résumés en anglais** : si aucun article Wikipédia FR ne correspond, le résumé AniList ou TVmaze s'affiche en anglais, avec la mention « Résumé en anglais ».
 - **Rappels** : ils passent par l'API Notification du navigateur et ne marchent que tant que l'onglet Chrono est ouvert.
@@ -116,6 +116,7 @@ API (JSON normalisé, même forme pour un animé, une série ou un film) :
 - `GET /api/schedule/mine?ids=anilist:1,tvmaze:2`
 - `GET /api/seasons?ids=&country=`
 - `GET /api/top?country=FR&tab=netflix-series|netflix-films|anime`
+- `GET /api/films` (films à l'affiche et grosses sorties à venir)
 
 ## Licence
 

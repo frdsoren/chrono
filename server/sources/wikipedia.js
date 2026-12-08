@@ -19,9 +19,10 @@ export function searchTitles(q, limit = 5) {
   });
 }
 
-export function summary(title) {
-  return cached(`wiki:summary:${title}`, TTL.wiki, async () => {
-    const json = await request('wikipedia', REST + encodeURIComponent(title.replace(/ /g, '_')), { allow404: true });
+export function summary(title, lang = 'fr') {
+  const base = lang === 'fr' ? REST : `https://${lang}.wikipedia.org/api/rest_v1/page/summary/`;
+  return cached(`wiki:summary:${lang === 'fr' ? '' : lang + ':'}${title}`, TTL.wiki, async () => {
+    const json = await request('wikipedia', base + encodeURIComponent(title.replace(/ /g, '_')), { allow404: true });
     if (!json || json.type === 'disambiguation' || json.type === 'no-extract') return null;
     return json;
   });
@@ -35,6 +36,44 @@ const norm = (s) =>
     .replace(/\([^)]*\)/g, ' ')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
+
+/**
+ * Résumés et images de plusieurs articles en une seule requête (20 titres par lot).
+ * Renvoie une Map titre demandé → objet au format « page/summary ».
+ */
+export async function summaries(titles, lang = 'fr') {
+  const out = new Map();
+  const list = [...new Set(titles.filter(Boolean))];
+  for (let i = 0; i < list.length; i += 20) {
+    const chunk = list.slice(i, i + 20);
+    const pages = await cached(`wiki:batch2:${lang}:${chunk.join('|')}`, TTL.wiki, async () => {
+      const url =
+        `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1` +
+        `&prop=extracts|pageimages|description&exintro=1&explaintext=1&exlimit=20&piprop=thumbnail&pithumbsize=500&pilimit=20&pilicense=any` +
+        `&titles=${encodeURIComponent(chunk.join('|'))}`;
+      const json = await request('wikipedia', url);
+      const alias = new Map();
+      for (const n of json.query?.normalized || []) alias.set(n.to, n.from);
+      for (const r of json.query?.redirects || []) alias.set(r.to, alias.get(r.from) || r.from);
+      return (json.query?.pages || [])
+        .filter((p) => !p.missing)
+        .map((p) => ({
+          asked: alias.get(p.title) || p.title,
+          title: p.title,
+          titles: { canonical: p.title.replace(/ /g, '_'), normalized: p.title },
+          extract: p.extract ? p.extract.split('\n').filter(Boolean).slice(0, 2).join('\n') : null,
+          description: p.description || null,
+          thumbnail: p.thumbnail ? { source: p.thumbnail.source } : null,
+          content_urls: { desktop: { page: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, '_'))}` } },
+        }));
+    });
+    for (const p of pages) {
+      out.set(p.asked, p);
+      out.set(p.title, p);
+    }
+  }
+  return out;
+}
 
 /** Le titre de l'article correspond-il à un des titres connus ? */
 export function titleMatches(articleTitle, candidates) {
@@ -76,36 +115,6 @@ export function frenchSynopsis(titles, kind) {
       }
     }
     return null;
-  });
-}
-
-/** Date de sortie en France (ou la plus ancienne) via Wikidata, propriété P577. */
-export function releaseDate(qid) {
-  if (!qid) return Promise.resolve(null);
-  return cached(`wikidata:release:${qid}`, TTL.wiki, async () => {
-    const url = `https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=${encodeURIComponent(qid)}&property=P577&format=json`;
-    const json = await request('wikipedia', url);
-    const claims = json.claims?.P577 || [];
-    let fr = null;
-    let earliest = null;
-    for (const c of claims) {
-      const v = c.mainsnak?.datavalue?.value;
-      if (!v?.time || v.precision < 11) continue; // jour précis uniquement
-      const iso = v.time.replace(/^\+/, '').slice(0, 10);
-      const isFr = (c.qualifiers?.P291 || []).some((q) => q.datavalue?.value?.id === 'Q142');
-      if (isFr) fr = iso;
-      if (!earliest || iso < earliest) earliest = iso;
-    }
-    return fr || earliest;
-  });
-}
-
-export async function getFilm(title) {
-  return cached(`wiki:film:${title}`, TTL.title, async () => {
-    const s = await summary(title);
-    if (!s) return null;
-    const date = await releaseDate(s.wikibase_item).catch(() => null);
-    return normalizeFilm(s, { releaseDate: date });
   });
 }
 
