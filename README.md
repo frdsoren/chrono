@@ -15,7 +15,7 @@ Aucun compte, aucune clé d'API, aucune configuration. Ta liste et tes réglages
 Sur une machine Debian ou Ubuntu :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/__OWNER__/chrono/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/frdsoren/chrono/main/install.sh | bash
 ```
 
 Le script :
@@ -37,7 +37,7 @@ Relance la même commande. Le script fait un `git pull` puis reconstruit le cont
 Au premier lancement ou plus tard :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/__OWNER__/chrono/main/install.sh | CHRONO_PORT=9000 bash
+curl -fsSL https://raw.githubusercontent.com/frdsoren/chrono/main/install.sh | CHRONO_PORT=9000 bash
 ```
 
 Tu peux aussi modifier `CHRONO_PORT` dans `/opt/chrono/.env`, puis lancer `cd /opt/chrono && sudo docker compose up -d`.

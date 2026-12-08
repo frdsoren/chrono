@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Chrono : installation et mise à jour en une commande (Debian / Ubuntu).
-#   curl -fsSL https://raw.githubusercontent.com/__OWNER__/chrono/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/frdsoren/chrono/main/install.sh | bash
 # Port personnalisé :
-#   curl -fsSL https://raw.githubusercontent.com/__OWNER__/chrono/main/install.sh | CHRONO_PORT=9000 bash
+#   curl -fsSL https://raw.githubusercontent.com/frdsoren/chrono/main/install.sh | CHRONO_PORT=9000 bash
 set -euo pipefail
 
-REPO="${CHRONO_REPO:-https://github.com/__OWNER__/chrono.git}"
+REPO="${CHRONO_REPO:-https://github.com/frdsoren/chrono.git}"
 BRANCH="${CHRONO_BRANCH:-main}"
 DIR="${CHRONO_DIR:-/opt/chrono}"
 PORT_OVERRIDE="${CHRONO_PORT:-}"
